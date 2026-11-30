@@ -17,21 +17,22 @@ bool Texture2D::CreateTextureFromPath(const std::string &filepath) {
         return false;
     }
 
-    SDL_Surface * m_surface = IMG_Load(filepath.c_str());
+    SDL_Surface * surface = IMG_Load(filepath.c_str());
 
-    if (!m_surface) {
+    if (!surface) {
         SDL_Log("Failed to load image '%s'. Error: %s", filepath.c_str(), SDL_GetError());
         return false;
     }
 
-    SDL_Texture* texture = SDL_CreateTextureFromSurface(m_renderer, m_surface);;
+    SDL_Texture* texture = SDL_CreateTextureFromSurface(m_renderer, surface);;
 
     if (!texture) {
         SDL_Log("Failed to create texture. Error: %s", SDL_GetError());
+        SDL_DestroySurface(surface);
         return false;
     }
-    glm::vec2 size { static_cast<float>(m_surface->w), static_cast<float>(m_surface->h) };
-    SDL_DestroySurface(m_surface);
+    glm::vec2 size { static_cast<float>(surface->w), static_cast<float>(surface->h) };
+    SDL_DestroySurface(surface);
 
     if (m_texture) {
         SDL_DestroyTexture(m_texture);
