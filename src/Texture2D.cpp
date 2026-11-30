@@ -1,20 +1,17 @@
 #include "Texture2D.h"
 
 namespace Friday {
+Texture2D::Texture2D(glm::vec2 unitTexSize) : unitTextureSize(unitTexSize) {    
+}
+
 Texture2D::~Texture2D() {
     if (m_texture) SDL_DestroyTexture(m_texture);
 }
 void Texture2D::AcquireRenderer(SDL_Renderer *renderer) {
     m_renderer = renderer;
 }
+
 bool Texture2D::CreateTextureFromPath(const std::string &filepath) {
-
-    if (m_texture) {
-        SDL_DestroyTexture(m_texture);
-        m_texture = nullptr;  
-    }
-    textureSize = {0,0};
-
     if (!m_renderer) {
         SDL_Log("No renderer acquired\n");
         return false;
@@ -27,19 +24,30 @@ bool Texture2D::CreateTextureFromPath(const std::string &filepath) {
         return false;
     }
 
-    m_texture = SDL_CreateTextureFromSurface(m_renderer, m_surface);
+    SDL_Texture* texture = SDL_CreateTextureFromSurface(m_renderer, m_surface);;
 
-    if (!m_texture) {
+    if (!texture) {
         SDL_Log("Failed to create texture. Error: %s", SDL_GetError());
-        SDL_DestroySurface(m_surface);
         return false;
     }
-
-    textureSize = { static_cast<float>(m_surface->w), static_cast<float>(m_surface->h) };
-
+    glm::vec2 size { static_cast<float>(m_surface->w), static_cast<float>(m_surface->h) };
     SDL_DestroySurface(m_surface);
+
+    if (m_texture) {
+        SDL_DestroyTexture(m_texture);
+    }
+    m_texture = texture;
+    textureSize = size;
+
     return true;
 }
+
+// the previous implementation had an issue where the existing m_texture could be 
+// destroyed before the replacement was successfully created, if loading or creating 
+// the new texture failed, the old texture would be lost permanently
+
+// i did analysis using AI on this code and AI pointed that issue
+
 SDL_Texture *Texture2D::GetTexture() const {
     return m_texture;
 }

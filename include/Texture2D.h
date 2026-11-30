@@ -13,8 +13,10 @@ private:
     
 public:
     glm::vec2 textureSize {0,0};
+    glm::vec2 unitTextureSize {0,0};
 
     Texture2D() = default;
+    Texture2D(glm::vec2 unitTexSize);
     ~Texture2D();
     
     private:
